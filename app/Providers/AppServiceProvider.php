@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Event::listen(Login::class, RecordSuccessfulLogin::class);
+    
 
         if ($this->app->environment('production', 'staging')) {
             URL::forceScheme('https');
