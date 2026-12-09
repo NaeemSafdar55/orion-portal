@@ -17,8 +17,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Inertia\Inertia::encryptHistory();
     
-
         if ($this->app->environment('production', 'staging')) {
             URL::forceScheme('https');
         }
