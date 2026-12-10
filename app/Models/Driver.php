@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Concerns\Deactivatable;
 
 class Driver extends Model
 {
-    use BelongsToCompany, HasFactory, SoftDeletes;
+    use BelongsToCompany, HasFactory, SoftDeletes, Deactivatable;
 
     protected $fillable = [
         'company_id', 'first_name', 'last_name',
@@ -26,6 +27,7 @@ class Driver extends Model
     protected function casts(): array
     {
         return [
+            'deactivated_at' => 'datetime',
             // Encrypted at rest. Reading the raw database row shows ciphertext,
             // which is what gets demonstrated for checklist item 36.
             'license_number' => 'encrypted',

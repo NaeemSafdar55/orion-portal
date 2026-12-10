@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Concerns\Deactivatable;
 
 class Vehicle extends Model
 {
-    use BelongsToCompany, HasFactory, SoftDeletes;
+    use BelongsToCompany, HasFactory, SoftDeletes, Deactivatable;
 
     protected $fillable = [
         'company_id', 'vin', 'unit_number', 'make', 'model', 'year',
@@ -22,6 +23,7 @@ class Vehicle extends Model
     protected function casts(): array
     {
         return [
+            'deactivated_at' => 'datetime',
             'year' => 'integer',
             'active' => 'boolean',
         ];

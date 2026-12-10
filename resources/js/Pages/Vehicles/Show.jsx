@@ -4,6 +4,7 @@ import { Truck, Hash, Calendar, CircleDot, FileText, Building2, Pencil, Trash2, 
 import PortalLayout from '@/Layouts/PortalLayout';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog';
 import Flash from '@/Components/UI/Flash';
+import RecordStatus from '@/Components/Portal/RecordStatus';
 
 function Detail({ icon: Icon, label, value, mono }) {
     return (
@@ -48,13 +49,18 @@ export default function Show({ vehicle }) {
                         <Pencil className="h-4 w-4" />
                         Edit
                     </Link>
+                    <RecordStatus
+                        statusUrl={`/vehicles/${vehicle.id}/status`}
+                        record={vehicle}
+                        label="vehicle"
+                    />
                     <button
                         type="button"
                         onClick={() => setConfirming(true)}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:border-red-300 hover:text-[#E11D23]"
                     >
                         <Trash2 className="h-4 w-4" />
-                        Remove
+                        Delete permanently
                     </button>
                 </>
             }
@@ -107,8 +113,8 @@ export default function Show({ vehicle }) {
 
             <ConfirmDialog
                 open={confirming}
-                title={`Remove ${label}?`}
-                message="The vehicle will be hidden from the portal. Nothing is permanently destroyed, so the record can be restored if this was a mistake."
+                title={`Delete ${label}?`}
+                message="The vehicle will be hidden from the portal. Use Deactivate instead if the record needs to be kept on file. Nothing is permanently destroyed, so this can be restored if it was a mistake."
                 processing={processing}
                 onConfirm={remove}
                 onCancel={() => setConfirming(false)}

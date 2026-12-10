@@ -4,6 +4,7 @@ import { MapPin, Phone, Mail, Hash, IdCard, User, Pencil, Trash2, ArrowLeft } fr
 import PortalLayout from '@/Layouts/PortalLayout';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog';
 import Flash from '@/Components/UI/Flash';
+import RecordStatus from '@/Components/Portal/RecordStatus';
 
 function Detail({ icon: Icon, label, value }) {
     return (
@@ -55,13 +56,18 @@ export default function Show({ company, drivers, vehicles }) {
                         <Pencil className="h-4 w-4" />
                         Edit
                     </Link>
+                    <RecordStatus
+                        statusUrl={`/companies/${company.id}/status`}
+                        record={company}
+                        label="company"
+                    />
                     <button
                         type="button"
                         onClick={() => setConfirming(true)}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:border-red-300 hover:text-[#E11D23]"
                     >
                         <Trash2 className="h-4 w-4" />
-                        Remove
+                        Delete permanently
                     </button>
                 </>
             }
@@ -161,7 +167,7 @@ export default function Show({ company, drivers, vehicles }) {
 
             <ConfirmDialog
                 open={confirming}
-                title={`Remove ${company.name}?`}
+                title={`Delete ${company.name}?`}
                 message="The company and its records will be hidden from the portal. Nothing is permanently destroyed, so it can be restored if this was a mistake."
                 processing={processing}
                 onConfirm={remove}

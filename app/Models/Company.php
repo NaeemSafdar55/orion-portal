@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Concerns\Deactivatable;
 
 class Company extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, Deactivatable;
 
     protected $fillable = [
         'name', 'dot_number', 'mc_number',
@@ -22,7 +23,8 @@ class Company extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return [
+    'deactivated_at' => 'datetime','active' => 'boolean'];
     }
 
     protected static function booted(): void

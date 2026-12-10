@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\RecordStatusController;
 
 
 Route::get('/', function () {
@@ -23,6 +24,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('companies', \App\Http\Controllers\CompanyController::class);
     Route::resource('drivers', \App\Http\Controllers\DriverController::class);
     Route::resource('vehicles', \App\Http\Controllers\VehicleController::class);
+
+    Route::patch('companies/{company}/status', [RecordStatusController::class, 'company'])->name('companies.status');
+    Route::patch('drivers/{driver}/status', [RecordStatusController::class, 'driver'])->name('drivers.status');
+    Route::patch('vehicles/{vehicle}/status', [RecordStatusController::class, 'vehicle'])->name('vehicles.status');
 });
 Route::middleware(['auth', 'verified'])->group(function () {
 Route::get('/overview', function () {
