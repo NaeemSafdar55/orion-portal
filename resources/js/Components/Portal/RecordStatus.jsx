@@ -6,10 +6,8 @@ import { Ban, RotateCcw } from 'lucide-react';
  * Small pill showing whether a record is in service.
  * Exported on its own so it can be dropped into list pages later.
  */
-export function StatusBadge({ deactivatedAt }) {
-    const inactive = Boolean(deactivatedAt);
-
-    if (inactive) {
+export function StatusBadge({ active }) {
+    if (! active) {
         return (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
                 <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
@@ -41,7 +39,9 @@ export default function RecordStatus({ statusUrl, record, label }) {
     const [confirming, setConfirming] = useState(false);
     const [working, setWorking] = useState(false);
 
-    const inactive = Boolean(record?.deactivated_at);
+    // `active` is the single source of truth, the same column the list
+    // pages and their filters use.
+    const inactive = record?.active === false || record?.active === 0;
 
     const submit = () => {
         setWorking(true);
@@ -84,7 +84,7 @@ export default function RecordStatus({ statusUrl, record, label }) {
 
     return (
         <>
-            <StatusBadge deactivatedAt={record?.deactivated_at} />
+            <StatusBadge active={! inactive} />
             <button
                 type="button"
                 onClick={() => (inactive ? submit() : setConfirming(true))}

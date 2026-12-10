@@ -9,13 +9,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Deactivation, as distinct from deletion.
  *
- * A deactivated record stays in the database and stays visible in the
- * portal. It is simply marked as no longer in service, so it drops out
- * of day to day lists and, later, out of expiry alerts. Nothing is
- * destroyed, which is what a record retention policy requires.
+ * The `active` boolean is the single source of truth. It is the column
+ * the list pages, the filters and the indexes already use.
  *
- * Deletion (soft delete) remains available separately for records that
- * were created in error.
+ * `deactivated_at` and `deactivated_by` are the audit stamp only. They
+ * record who took the record out of service and when, which is what a
+ * retention policy needs. They are never read to decide whether a
+ * record is active.
+ *
+ * A deactivated record stays in the database and stays visible. It is
+ * simply marked as no longer in service, so it drops out of the active
+ * lists and, from Milestone 3, out of expiry alerts. Deletion stays
+ * separate, for records created in error.
  */
 trait Deactivatable
 {
@@ -24,7 +29,7 @@ trait Deactivatable
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->whereNull($query->getModel()->getTable().'.deactivated_at');
+        return $query->where($query->getModel()->getTable().'.active', true);
     }
 
     /**
@@ -32,7 +37,7 @@ trait Deactivatable
      */
     public function scopeInactive(Builder $query): Builder
     {
-        return $query->whereNotNull($query->getModel()->getTable().'.deactivated_at');
+        return $query->where($query->getModel()->getTable().'.active', false);
     }
 
     /**
@@ -54,12 +59,13 @@ trait Deactivatable
 
     public function isActive(): bool
     {
-        return $this->deactivated_at === null;
+        return (bool) $this->active;
     }
 
     public function deactivate(?int $userId = null): void
     {
         $this->forceFill([
+            'active' => false,
             'deactivated_at' => now(),
             'deactivated_by' => $userId,
         ])->save();
@@ -68,6 +74,7 @@ trait Deactivatable
     public function activate(): void
     {
         $this->forceFill([
+            'active' => true,
             'deactivated_at' => null,
             'deactivated_by' => null,
         ])->save();
