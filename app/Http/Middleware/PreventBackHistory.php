@@ -7,12 +7,13 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Checklist item 5: after logging out, the browser back button must not show
- * any portal page.
+ * Stops a logged out session's pages being read from the browser's back
+ * and forward cache. Checklist item 5.
  *
- * Without this, the browser serves the last authenticated page straight from
- * its cache without ever asking the server, so driver records stay readable
- * after logout. These headers stop the browser caching the page at all.
+ * Headers are set through $response->headers, which every response type
+ * carries. The earlier version used withHeaders(), which only exists on
+ * Illuminate responses, so it threw on a file download, where Laravel
+ * hands back a plain Symfony StreamedResponse.
  */
 class PreventBackHistory
 {
@@ -20,10 +21,10 @@ class PreventBackHistory
     {
         $response = $next($request);
 
-        return $response->withHeaders([
-            'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate',
-            'Pragma' => 'no-cache',
-            'Expires' => 'Sat, 01 Jan 2000 00:00:00 GMT',
-        ]);
+        $response->headers->set('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+
+        return $response;
     }
 }
