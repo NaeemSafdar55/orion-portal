@@ -115,7 +115,7 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                     </div>
 
                     <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-400">
-                        License and DD numbers are stored encrypted. Document uploads and expiry tracking arrive in Milestone 3.
+                        License and DD numbers are stored encrypted. Documents and their expiry dates are in the Documents card below.
                     </p>
                 </div>
 

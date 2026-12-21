@@ -107,7 +107,7 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                     )}
 
                     <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-400">
-                        Registration and inspection documents with expiry tracking arrive in Milestone 3.
+                        Registration, inspection and insurance documents are in the Documents card below.
                     </p>
                 </div>
             </div>

@@ -17,8 +17,9 @@ const GROUPS = [
         key: 'alerts',
         label: 'All Alerts',
         icon: TriangleAlert,
-        detail: 'Companies with something expired or due soon, grouped by company. The document tables from your wireframe are built in Milestone 3.',
-        pending: 'Milestone 3',
+        href: '/notifications',
+        linkLabel: 'Open notifications',
+        detail: 'Companies with something expired or due soon. Open Notifications to see each document, filter by company, and acknowledge alerts once they are dealt with.',
     },
     {
         key: 'drivers',
@@ -26,7 +27,7 @@ const GROUPS = [
         icon: UserRound,
         href: '/drivers',
         linkLabel: 'Open drivers',
-        detail: 'Driver records are live, searchable by name or license number. The count here is drivers with an expired or expiring document. Attaching the documents themselves is Milestone 3.',
+        detail: 'Driver records are live, searchable by name or license number. The count here is drivers with an expired or expiring document. Open a driver to upload or replace their documents.',
     },
     {
         key: 'vehicles',
@@ -34,14 +35,15 @@ const GROUPS = [
         icon: Truck,
         href: '/vehicles',
         linkLabel: 'Open vehicles',
-        detail: 'Vehicle records are live, searchable by VIN, unit number or plate. The count here is vehicles with an expired or expiring document. Registration and inspection documents arrive in Milestone 3.',
+        detail: 'Vehicle records are live, searchable by VIN, unit number or plate. The count here is vehicles with an expired or expiring document. Open a vehicle to upload its registration, inspection and insurance documents.',
     },
     {
         key: 'other',
         label: 'Other Alerts',
         icon: FileWarning,
-        detail: 'Company level documents such as IFTA and MCS-150. Built in Milestone 3.',
-        pending: 'Milestone 3',
+        href: '/notifications',
+        linkLabel: 'Open notifications',
+        detail: 'Company level documents such as MCS-150, UCR and Form 2290 that are expired or due soon. Open Notifications to work through them.',
     },
 ];
 
