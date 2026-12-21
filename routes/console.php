@@ -9,3 +9,10 @@ Artisan::command('inspire', function () {
 Schedule::call(function () {
     \Illuminate\Support\Facades\Log::info('Scheduler heartbeat at '.now());
 })->everyFiveMinutes();
+
+// Milestone 3: daily sweep for documents that are expiring or expired.
+// The server cron runs schedule:run every five minutes, so this fires
+// once a day at the time below.
+Schedule::command('documents:check-expiries')
+    ->dailyAt(config('portal.alerts.run_at', '06:40'))
+    ->withoutOverlapping();

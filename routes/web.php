@@ -5,6 +5,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\RecordStatusController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\NotificationController;
 
 
 Route::get('/', function () {
@@ -28,6 +30,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('companies/{company}/status', [RecordStatusController::class, 'company'])->name('companies.status');
     Route::patch('drivers/{driver}/status', [RecordStatusController::class, 'driver'])->name('drivers.status');
     Route::patch('vehicles/{vehicle}/status', [RecordStatusController::class, 'vehicle'])->name('vehicles.status');
+
+    // Documents, Milestone 3
+    Route::post('companies/{company}/documents', [DocumentController::class, 'storeForCompany'])->name('companies.documents.store');
+    Route::post('drivers/{driver}/documents', [DocumentController::class, 'storeForDriver'])->name('drivers.documents.store');
+    Route::post('vehicles/{vehicle}/documents', [DocumentController::class, 'storeForVehicle'])->name('vehicles.documents.store');
+    Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::patch('documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 });
 Route::middleware(['auth', 'verified'])->group(function () {
 Route::get('/overview', function () {
@@ -62,7 +72,11 @@ Route::get('/overview', function () {
     // Placeholders so the sidebar links do not 404 before Phase 2
     Route::get('/users', fn () => Inertia::render('Portal/Users'))->name('users');
     Route::get('/roles', fn () => Inertia::render('Portal/Roles'))->name('roles');
-    Route::get('/notifications', fn () => Inertia::render('Portal/Notifications'))->name('notifications');
+    // Notifications, Milestone 3
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::patch('/notifications/{alert}/acknowledge', [NotificationController::class, 'acknowledge'])->name('notifications.acknowledge');
+    Route::patch('/notifications/{alert}/reopen', [NotificationController::class, 'unacknowledge'])->name('notifications.reopen');
+    Route::post('/notifications/acknowledge-all', [NotificationController::class, 'acknowledgeAll'])->name('notifications.acknowledge-all');
 });
 
 require __DIR__.'/auth.php';

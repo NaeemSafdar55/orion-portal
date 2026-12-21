@@ -5,6 +5,7 @@ import PortalLayout from '@/Layouts/PortalLayout';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog';
 import Flash from '@/Components/UI/Flash';
 import RecordStatus from '@/Components/Portal/RecordStatus';
+import DocumentsPanel from '@/Components/Portal/DocumentsPanel';
 
 function Detail({ icon: Icon, label, value, mono }) {
     return (
@@ -18,7 +19,7 @@ function Detail({ icon: Icon, label, value, mono }) {
     );
 }
 
-export default function Show({ vehicle }) {
+export default function Show({ documents, documentTypes, documentPermissions, documentUploadUrl, vehicle }) {
     const [confirming, setConfirming] = useState(false);
     const [processing, setProcessing] = useState(false);
 
@@ -110,6 +111,13 @@ export default function Show({ vehicle }) {
                     </p>
                 </div>
             </div>
+
+            <DocumentsPanel
+                documents={documents}
+                documentTypes={documentTypes}
+                permissions={documentPermissions}
+                uploadUrl={documentUploadUrl}
+            />
 
             <ConfirmDialog
                 open={confirming}

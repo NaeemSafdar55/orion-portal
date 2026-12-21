@@ -8,9 +8,12 @@ use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Http\Controllers\Concerns\SharesDocuments;
 
 class VehicleController extends Controller
 {
+    use SharesDocuments;
+
     public function index(Request $request): Response
     {
         $sort = in_array($request->get('sort'), ['unit_number', 'vin', 'make', 'year']) ? $request->get('sort') : 'unit_number';
@@ -58,6 +61,7 @@ class VehicleController extends Controller
         $vehicle->load('company:id,name');
 
         return Inertia::render('Vehicles/Show', [
+            ...$this->documentProps($vehicle),
             'vehicle' => $vehicle,
         ]);
     }

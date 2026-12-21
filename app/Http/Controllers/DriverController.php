@@ -8,9 +8,12 @@ use App\Models\Driver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Http\Controllers\Concerns\SharesDocuments;
 
 class DriverController extends Controller
 {
+    use SharesDocuments;
+
     public function index(Request $request): Response
     {
         $sort = in_array($request->get('sort'), ['last_name', 'first_name', 'license_state']) ? $request->get('sort') : 'last_name';
@@ -64,6 +67,7 @@ class DriverController extends Controller
         $driver->load('company:id,name');
 
         return Inertia::render('Drivers/Show', [
+            ...$this->documentProps($driver),
             'driver' => $driver->append('full_name'),
         ]);
     }

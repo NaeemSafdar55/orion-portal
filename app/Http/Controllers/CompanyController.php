@@ -7,9 +7,12 @@ use App\Models\Company;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Http\Controllers\Concerns\SharesDocuments;
 
 class CompanyController extends Controller
 {
+    use SharesDocuments;
+
     /**
      * Searchable, sortable, paginated list.
      *
@@ -60,6 +63,7 @@ class CompanyController extends Controller
         $company->loadCount(['drivers', 'vehicles']);
 
         return Inertia::render('Companies/Show', [
+            ...$this->documentProps($company),
             'company' => $company,
             'drivers' => $company->drivers()
                 ->select(['id', 'company_id', 'first_name', 'last_name', 'license_state', 'license_class', 'active'])

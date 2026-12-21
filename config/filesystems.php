@@ -30,6 +30,19 @@ return [
 
     'disks' => [
 
+        /*
+         * Private storage for compliance documents. Nothing here is
+         * reachable over the web. Files are served by DocumentController,
+         * which checks the permission on every request. Moving this to
+         * Azure Blob Storage later is a change to this block alone.
+         */
+        'documents' => [
+            'driver' => env('DOCUMENTS_DISK_DRIVER', 'local'),
+            'root' => storage_path('app/documents'),
+            'serve' => false,
+            'throw' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
