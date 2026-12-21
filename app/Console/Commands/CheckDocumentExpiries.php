@@ -27,6 +27,13 @@ class CheckDocumentExpiries extends Command
 
     protected $description = 'Raise alerts for expiring and expired documents, and email the digest';
 
+    /**
+     * How far back an unsent alert is still retried. A mail outage
+     * longer than this is better handled from the Notifications page
+     * than by a sudden flood of old alerts.
+     */
+    private const RETRY_DAYS = 3;
+
     public function handle(): int
     {
         $dryRun = (bool) $this->option('dry-run');
@@ -79,17 +86,40 @@ class CheckDocumentExpiries extends Command
 
         $this->info($raised->count().' new alert(s) raised.');
 
-        if ($raised->isEmpty()) {
-            return self::SUCCESS;
-        }
-
         if ($this->option('no-mail') || ! config('portal.alerts.enabled', true)) {
+            // notified_at means "no longer owed an email". Alerts raised
+            // while email is switched off are stamped now, so turning email
+            // back on later does not send a backlog nobody asked for.
+            if ($raised->isNotEmpty()) {
+                DocumentAlert::whereIn('id', $raised->pluck('id')->all())
+                    ->update(['notified_at' => now()]);
+            }
+
             $this->warn('Email skipped.');
 
             return self::SUCCESS;
         }
 
-        $this->sendDigests($raised);
+        // The new alerts, plus any from recent runs whose email failed.
+        $pending = DocumentAlert::query()
+            ->open()
+            ->unsent()
+            ->live()
+            ->where('created_at', '>=', now()->subDays(self::RETRY_DAYS))
+            ->with(['documentType', 'documentable'])
+            ->get();
+
+        if ($pending->isEmpty()) {
+            return self::SUCCESS;
+        }
+
+        $retried = $pending->count() - $raised->count();
+
+        if ($retried > 0) {
+            $this->info($retried.' unsent alert(s) from earlier runs included.');
+        }
+
+        $this->sendDigests($pending);
 
         return self::SUCCESS;
     }
@@ -164,8 +194,8 @@ class CheckDocumentExpiries extends Command
                 fn ($q) => $q->whereHas('roles', fn ($r) => $r->whereIn('name', $roles)),
             )
             ->when(
-                in_array('is_active', app(User::class)->getFillable(), true),
-                fn ($q) => $q->where('is_active', true),
+                in_array('active', app(User::class)->getFillable(), true),
+                fn ($q) => $q->where('active', true),
             )
             ->whereNotNull('email')
             ->get();
