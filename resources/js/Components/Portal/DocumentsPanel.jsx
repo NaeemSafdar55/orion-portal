@@ -214,7 +214,9 @@ function DocumentRow({ document, permissions, muted = false }) {
             {!muted && <ExpiryPill document={document} />}
 
             {muted && document.expires_on && (
-                <span className="text-xs text-slate-400">Expired {formatDate(document.expires_on)}</span>
+                <span className="text-xs text-slate-400">
+                    {document.status === 'expired' ? 'Expired' : 'Expires'} {formatDate(document.expires_on)}
+                </span>
             )}
 
             <span className="ml-auto flex items-center gap-1">

@@ -98,12 +98,15 @@ class DocumentManager
 
             // Promote the most recent superseded version back to current,
             // so the record does not silently lose its only copy.
-            $previous = Document::withoutGlobalScopes()
+            // Files already removed are left out, or removing two in a row
+            // would promote the one that was just removed.
+            $previous = Document::query()
                 ->where('documentable_type', $document->documentable_type)
                 ->where('documentable_id', $document->documentable_id)
                 ->where('document_type_id', $document->document_type_id)
                 ->where('id', '!=', $document->id)
                 ->orderByDesc('created_at')
+                ->orderByDesc('id')
                 ->first();
 
             $previous?->forceFill([
