@@ -119,9 +119,11 @@ class NotificationController extends Controller
 
         $companyId = $request->integer('company') ?: null;
 
+        // Same rows the page lists, so the number confirmed is the number cleared
         $count = DocumentAlert::query()
             ->visibleTo($user)
             ->open()
+            ->live()
             ->when($user?->company_id, fn ($q) => $q->where('company_id', $user->company_id))
             ->when($stage, fn ($q) => $q->where('stage', $stage))
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))

@@ -73,7 +73,9 @@ class DocumentAlert extends Model
      */
     public function scopeLive(Builder $query): Builder
     {
-        return $query->whereHas('document', fn (Builder $q) => $q->where('is_current', true));
+        // Alerts for inactive records are kept, not deleted, so they come
+        // back if the record is reactivated.
+        return $query->whereHas('document', fn (Builder $q) => $q->where('is_current', true)->onActiveRecords());
     }
 
     /**

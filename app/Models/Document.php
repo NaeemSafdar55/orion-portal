@@ -86,7 +86,21 @@ class Document extends Model
             ->whereNotNull('expires_on')
             ->whereHas('documentType', function (Builder $q) {
                 $q->whereRaw('DATEDIFF(documents.expires_on, CURDATE()) <= document_types.warning_days');
-            });
+            })
+            ->onActiveRecords();
+    }
+
+    /**
+     * Only documents whose driver, vehicle or company is still active.
+     * Inactive records are kept on file but are not chased for renewals.
+     */
+    public function scopeOnActiveRecords(Builder $query): Builder
+    {
+        return $query->whereHasMorph(
+            'documentable',
+            [\App\Models\Driver::class, \App\Models\Vehicle::class, \App\Models\Company::class],
+            fn (Builder $q) => $q->where('active', true),
+        );
     }
 
     /**
