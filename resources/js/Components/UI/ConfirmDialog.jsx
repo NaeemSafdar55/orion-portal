@@ -6,7 +6,7 @@ import { TriangleAlert } from 'lucide-react';
  * Escape closes it, and the cancel button holds focus so an accidental
  * Enter does not delete anything.
  */
-export default function ConfirmDialog({ open, title, message, confirmLabel = 'Remove', processing, onConfirm, onCancel }) {
+export default function ConfirmDialog({ open, title, message, confirmLabel = 'Remove', processingLabel = 'Removing...', processing, onConfirm, onCancel }) {
     useEffect(() => {
         const onKey = (e) => e.key === 'Escape' && onCancel();
         if (open) document.addEventListener('keydown', onKey);
@@ -45,7 +45,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Re
                         disabled={processing}
                         className="rounded-lg bg-[#E11D23] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c4161b] disabled:opacity-60"
                     >
-                        {processing ? 'Removing...' : confirmLabel}
+                        {processing ? processingLabel : confirmLabel}
                     </button>
                 </div>
             </div>

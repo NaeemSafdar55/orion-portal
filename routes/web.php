@@ -70,8 +70,16 @@ Route::get('/overview', function () {
 })->name('overview');
 
     // Placeholders so the sidebar links do not 404 before Phase 2
-    Route::get('/users', fn () => Inertia::render('Portal/Users'))->name('users');
-    Route::get('/roles', fn () => Inertia::render('Portal/Roles'))->name('roles');
+    Route::get('/users', function (\Illuminate\Http\Request $request) {
+        abort_unless($request->user()->hasPermission('users.view'), 403);
+
+        return Inertia::render('Portal/Users');
+    })->name('users');
+    Route::get('/roles', function (\Illuminate\Http\Request $request) {
+        abort_unless($request->user()->hasPermission('roles.view'), 403);
+
+        return Inertia::render('Portal/Roles');
+    })->name('roles');
     // Notifications, Milestone 3
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::patch('/notifications/{alert}/acknowledge', [NotificationController::class, 'acknowledge'])->name('notifications.acknowledge');

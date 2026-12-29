@@ -33,6 +33,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
             'user' => $request->user()?->load('role'),
+            // Permission slugs, so the sidebar only shows what the user can open
+            'permissions' => fn () => $request->user()?->role?->permissions->pluck('slug')->values()->all() ?? [],
             'flash' => [
     'success' => fn () => $request->session()->get('success'),
     'error' => fn () => $request->session()->get('error'),

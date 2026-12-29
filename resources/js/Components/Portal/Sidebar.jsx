@@ -18,6 +18,7 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onClo
     const current = typeof window !== 'undefined' ? window.location.pathname : '';
 
     const isActive = (path) => current === path || current.startsWith(path + '/');
+    const can = (slug) => (auth?.permissions ?? []).includes(slug);
 
     return (
         <>
@@ -84,8 +85,12 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onClo
                         <NavLink href="/companies" icon={Building2} label="Companies" active={isActive('/companies')} collapsed={collapsed} />
                         <NavLink href="/drivers" icon={UserRound} label="Drivers" active={isActive('/drivers')} collapsed={collapsed} />
                         <NavLink href="/vehicles" icon={Truck} label="Vehicles" active={isActive('/vehicles')} collapsed={collapsed} />
-                        <NavLink href="/users" icon={Users} label="Users" active={isActive('/users')} collapsed={collapsed} />
-                        <NavLink href="/roles" icon={MonitorCog} label="Roles & Permissions" active={isActive('/roles')} collapsed={collapsed} />
+                        {can('users.view') && (
+                            <NavLink href="/users" icon={Users} label="Users" active={isActive('/users')} collapsed={collapsed} />
+                        )}
+                        {can('roles.view') && (
+                            <NavLink href="/roles" icon={MonitorCog} label="Roles & Permissions" active={isActive('/roles')} collapsed={collapsed} />
+                        )}
                         <NavLink
                             href="/notifications"
                             icon={Bell}

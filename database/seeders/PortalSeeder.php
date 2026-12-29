@@ -83,8 +83,10 @@ class PortalSeeder extends Seeder
             ['name' => 'Supervisor', 'description' => 'Read and print only.'],
         );
         $supervisor->permissions()->sync(
-            Permission::where('slug', 'like', '%.view')
-                ->orWhere('slug', 'reports.print')
+            Permission::query()
+                ->where(fn ($q) => $q->where('slug', 'like', '%.view')
+                    ->orWhereIn('slug', SupervisorPermissionSeeder::EXTRA))
+                ->whereNotIn('slug', SupervisorPermissionSeeder::EXCLUDED)
                 ->pluck('id')
         );
 

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import Flash from '@/Components/UI/Flash';
+import ConfirmDialog from '@/Components/UI/ConfirmDialog';
 
 function formatDate(value) {
     if (!value) {
@@ -101,12 +102,26 @@ export default function Notifications({ alerts, filters, counts, companies, can 
         });
     };
 
+    const [confirmAll, setConfirmAll] = useState(false);
+    const [acknowledgingAll, setAcknowledgingAll] = useState(false);
+
     const acknowledgeAll = () => {
+        setAcknowledgingAll(true);
+
         router.post('/notifications/acknowledge-all', {
             stage: filters.stage ?? '',
             company: filters.company ?? '',
-        }, { preserveScroll: true });
+        }, {
+            preserveScroll: true,
+            onFinish: () => {
+                setAcknowledgingAll(false);
+                setConfirmAll(false);
+            },
+        });
     };
+
+    // How many open alerts the current filters match, across every page
+    const matching = alerts.total ?? alerts.data.length;
 
     const tab = (key, label) => (
         <button
@@ -183,7 +198,7 @@ export default function Notifications({ alerts, filters, counts, companies, can 
                     {can.acknowledge && open && alerts.data.length > 0 && (
                         <button
                             type="button"
-                            onClick={acknowledgeAll}
+                            onClick={() => setConfirmAll(true)}
                             className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900"
                         >
                             <Check className="h-4 w-4" />
@@ -299,6 +314,17 @@ export default function Notifications({ alerts, filters, counts, companies, can 
                 expires. Acknowledging does not change the document, it only clears the alert from
                 this list.
             </p>
+
+            <ConfirmDialog
+                open={confirmAll}
+                title={`Acknowledge ${matching.toLocaleString()} ${matching === 1 ? 'alert' : 'alerts'}?`}
+                message="This clears every open alert that matches the current filters, on every page, not just the rows you can see. The documents themselves are not changed, and any alert can be reopened from the Acknowledged tab."
+                confirmLabel="Acknowledge all"
+                processingLabel="Acknowledging..."
+                processing={acknowledgingAll}
+                onConfirm={acknowledgeAll}
+                onCancel={() => setConfirmAll(false)}
+            />
         </PortalLayout>
     );
 }
