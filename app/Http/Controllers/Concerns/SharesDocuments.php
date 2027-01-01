@@ -29,7 +29,7 @@ trait SharesDocuments
 
         $documents = $owner->documents()
             ->visibleTo($user)
-            ->with(['documentType:id,name,slug,requires_expiry,restricted,allow_multiple', 'uploader:id,name'])
+            ->with(['documentType:id,name,slug,requires_expiry,warning_days,restricted,allow_multiple', 'uploader:id,name'])
             ->orderByDesc('is_current')
             ->orderByDesc('created_at')
             ->get()
