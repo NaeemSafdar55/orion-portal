@@ -19,6 +19,12 @@ class Company extends Model
         'name', 'dot_number', 'mc_number',
         'address_line_1', 'address_line_2', 'city', 'state', 'postal_code', 'country',
         'phone', 'email', 'contact_name', 'notes', 'active',
+        'txdmv_number', 'ein',
+        'owner_name', 'owner_phone', 'owner_email',
+        'contact_phone', 'contact_email',
+        'consortium_name', 'consortium_phone', 'consortium_email',
+        'insurance_company', 'insurance_policy_number',
+        'insurance_agent_name', 'insurance_agent_phone', 'insurance_coverage',
     ];
 
     protected function casts(): array
@@ -69,6 +75,7 @@ class Company extends Model
             $q->where('name', 'like', "%{$term}%")
               ->orWhere('dot_number', 'like', "%{$term}%")
               ->orWhere('mc_number', 'like', "%{$term}%")
+              ->orWhere('txdmv_number', 'like', "%{$term}%")
               ->orWhere('city', 'like', "%{$term}%");
         });
     }

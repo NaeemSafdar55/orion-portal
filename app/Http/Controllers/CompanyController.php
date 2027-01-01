@@ -22,16 +22,18 @@ class CompanyController extends Controller
      */
     public function index(Request $request): Response
     {
-        $sort = in_array($request->get('sort'), ['name', 'city', 'state', 'dot_number']) ? $request->get('sort') : 'name';
+        $sort = in_array($request->get('sort'), ['name', 'city', 'state', 'dot_number', 'txdmv_number', 'owner_name'], true) ? $request->get('sort') : 'name';
         $direction = $request->get('direction') === 'desc' ? 'desc' : 'asc';
 
         $companies = Company::query()
-            ->select(['id', 'name', 'dot_number', 'mc_number', 'city', 'state', 'phone', 'active'])
+            ->select(['id', 'name', 'dot_number', 'mc_number', 'txdmv_number', 'owner_name', 'city', 'state', 'phone', 'active'])
             ->withCount(['drivers', 'vehicles'])
             ->search($request->get('search'))
             ->when($request->get('status') === 'active', fn ($q) => $q->where('active', true))
             ->when($request->get('status') === 'inactive', fn ($q) => $q->where('active', false))
+            ->orderByRaw($sort.' is null') // blanks last, whichever way it is sorted
             ->orderBy($sort, $direction)
+            ->orderBy('id')
             ->paginate(25)
             ->withQueryString();
 

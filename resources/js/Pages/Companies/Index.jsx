@@ -4,6 +4,7 @@ import PortalLayout from '@/Layouts/PortalLayout';
 import SearchInput from '@/Components/UI/SearchInput';
 import Pagination from '@/Components/UI/Pagination';
 import EmptyState from '@/Components/UI/EmptyState';
+import SortHeader from '@/Components/UI/SortHeader';
 import Flash from '@/Components/UI/Flash';
 
 export default function Index({ companies, filters, total }) {
@@ -29,9 +30,9 @@ export default function Index({ companies, filters, total }) {
                 <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <SearchInput
                         value={filters?.search ?? ''}
-                        placeholder="Search name, DOT, MC or city"
+                        placeholder="Name, DOT, MC, TXDMV or city"
                         routeName="/companies"
-                        extra={{ status: filters?.status }}
+                        extra={{ status: filters?.status, sort: filters?.sort, direction: filters?.direction }}
                     />
 
                     <div className="flex gap-1">
@@ -42,7 +43,10 @@ export default function Index({ companies, filters, total }) {
                         ].map(({ key, label }) => (
                             <Link
                                 key={label}
-                                href={`/companies${key ? `?status=${key}` : ''}`}
+                                href={`/companies?${new URLSearchParams({
+                                    ...(key ? { status: key } : {}),
+                                    ...(filters?.sort ? { sort: filters.sort, direction: filters.direction ?? 'asc' } : {}),
+                                }).toString()}`}
                                 preserveScroll
                                 className={[
                                     'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
@@ -75,9 +79,11 @@ export default function Index({ companies, filters, total }) {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 bg-slate-50 text-left">
-                                        <th className="px-4 py-3 font-semibold text-slate-700">Company</th>
+                                        <SortHeader path="/companies" column="name" filters={filters} defaultSort="name">Company</SortHeader>
                                         <th className="px-4 py-3 font-semibold text-slate-700">DOT / MC</th>
-                                        <th className="px-4 py-3 font-semibold text-slate-700">Location</th>
+                                        <SortHeader path="/companies" column="txdmv_number" filters={filters} defaultSort="name">TXDMV</SortHeader>
+                                        <SortHeader path="/companies" column="owner_name" filters={filters} defaultSort="name">Owner</SortHeader>
+                                        <SortHeader path="/companies" column="city" filters={filters} defaultSort="name">Location</SortHeader>
                                         <th className="px-4 py-3 text-right font-semibold text-slate-700">Drivers</th>
                                         <th className="px-4 py-3 text-right font-semibold text-slate-700">Vehicles</th>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Status</th>
@@ -99,6 +105,8 @@ export default function Index({ companies, filters, total }) {
                                                 <div>{company.dot_number || '—'}</div>
                                                 <div className="text-xs text-slate-400">{company.mc_number || ''}</div>
                                             </td>
+                                            <td className="px-4 py-3 text-slate-500">{company.txdmv_number || '—'}</td>
+                                            <td className="px-4 py-3 text-slate-500">{company.owner_name || '—'}</td>
                                             <td className="px-4 py-3 text-slate-500">
                                                 {[company.city, company.state].filter(Boolean).join(', ') || '—'}
                                             </td>

@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import PortalLayout from '@/Layouts/PortalLayout';
+import { VEHICLE_TYPES } from '@/Utils/vehicles';
 import { Field, Input, Textarea, Select } from '@/Components/UI/Field';
 
 const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
@@ -19,6 +20,8 @@ export default function Form({ vehicle, companies, preselectedCompany }) {
         plate_state: vehicle?.plate_state ?? '',
         tire_size: vehicle?.tire_size ?? '',
         vehicle_type: vehicle?.vehicle_type ?? '',
+        body_type: vehicle?.body_type ?? '',
+        gvwr: vehicle?.gvwr ?? '',
         notes: vehicle?.notes ?? '',
         active: vehicle?.active ?? true,
     });
@@ -74,8 +77,15 @@ export default function Form({ vehicle, companies, preselectedCompany }) {
                             <Input value={data.unit_number} onChange={(e) => setData('unit_number', e.target.value)} error={errors.unit_number} />
                         </Field>
 
-                        <Field label="Type" error={errors.vehicle_type}>
+                        <Field label="Vehicle type" hint="Whether this unit is DOT regulated" error={errors.vehicle_type}>
                             <Select value={data.vehicle_type} onChange={(e) => setData('vehicle_type', e.target.value)} error={errors.vehicle_type}>
+                                <option value="">Select</option>
+                                {Object.entries(VEHICLE_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                            </Select>
+                        </Field>
+
+                        <Field label="Body type" error={errors.body_type}>
+                            <Select value={data.body_type} onChange={(e) => setData('body_type', e.target.value)} error={errors.body_type}>
                                 <option value="">Select</option>
                                 <option value="tractor">Tractor</option>
                                 <option value="trailer">Trailer</option>
@@ -97,6 +107,10 @@ export default function Form({ vehicle, companies, preselectedCompany }) {
 
                         <Field label="Tire size" error={errors.tire_size}>
                             <Input value={data.tire_size} onChange={(e) => setData('tire_size', e.target.value)} error={errors.tire_size} />
+                        </Field>
+
+                        <Field label="GVWR" hint="Gross vehicle weight rating in pounds, for example 80,000" error={errors.gvwr}>
+                            <Input value={data.gvwr} onChange={(e) => setData('gvwr', e.target.value)} error={errors.gvwr} />
                         </Field>
                     </div>
                 </div>

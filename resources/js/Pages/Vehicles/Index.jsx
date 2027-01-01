@@ -4,6 +4,8 @@ import PortalLayout from '@/Layouts/PortalLayout';
 import SearchInput from '@/Components/UI/SearchInput';
 import Pagination from '@/Components/UI/Pagination';
 import EmptyState from '@/Components/UI/EmptyState';
+import SortHeader from '@/Components/UI/SortHeader';
+import { VEHICLE_TYPES, formatGvwr } from '@/Utils/vehicles';
 import Flash from '@/Components/UI/Flash';
 
 export default function Index({ vehicles, companies, filters, total }) {
@@ -39,7 +41,7 @@ export default function Index({ vehicles, companies, filters, total }) {
                         value={filters?.search ?? ''}
                         placeholder="Search VIN, unit number or plate"
                         routeName="/vehicles"
-                        extra={{ company: filters?.company, status: filters?.status }}
+                        extra={{ company: filters?.company, status: filters?.status, sort: filters?.sort, direction: filters?.direction }}
                     />
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -65,6 +67,7 @@ export default function Index({ vehicles, companies, filters, total }) {
                                     href={`/vehicles?${new URLSearchParams({
                                         ...(filters?.company ? { company: filters.company } : {}),
                                         ...(key ? { status: key } : {}),
+                                        ...(filters?.sort ? { sort: filters.sort, direction: filters.direction ?? 'asc' } : {}),
                                     }).toString()}`}
                                     preserveScroll
                                     className={[
@@ -95,9 +98,11 @@ export default function Index({ vehicles, companies, filters, total }) {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 bg-slate-50 text-left">
-                                        <th className="px-4 py-3 font-semibold text-slate-700">Unit / VIN</th>
+                                        <SortHeader path="/vehicles" column="unit_number" filters={filters} defaultSort="unit_number">Unit / VIN</SortHeader>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Company</th>
-                                        <th className="px-4 py-3 font-semibold text-slate-700">Vehicle</th>
+                                        <SortHeader path="/vehicles" column="make" filters={filters} defaultSort="unit_number">Vehicle</SortHeader>
+                                        <SortHeader path="/vehicles" column="vehicle_type" filters={filters} defaultSort="unit_number">Type</SortHeader>
+                                        <SortHeader path="/vehicles" column="gvwr" filters={filters} defaultSort="unit_number">GVWR</SortHeader>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Plate</th>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Status</th>
                                         <th className="w-10" />
@@ -124,10 +129,12 @@ export default function Index({ vehicles, companies, filters, total }) {
                                             </td>
                                             <td className="px-4 py-3 text-slate-500">
                                                 {[vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ') || '—'}
-                                                {vehicle.vehicle_type && (
-                                                    <div className="text-xs capitalize text-slate-400">{vehicle.vehicle_type}</div>
+                                                {vehicle.body_type && (
+                                                    <div className="text-xs capitalize text-slate-400">{vehicle.body_type}</div>
                                                 )}
                                             </td>
+                                            <td className="whitespace-nowrap px-4 py-3 text-slate-500">{VEHICLE_TYPES[vehicle.vehicle_type] ?? '—'}</td>
+                                            <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-500">{formatGvwr(vehicle.gvwr) ?? '—'}</td>
                                             <td className="px-4 py-3 text-slate-500">
                                                 {vehicle.license_plate || '—'}
                                                 {vehicle.plate_state && (

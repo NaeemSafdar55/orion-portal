@@ -20,6 +20,21 @@ export default function Form({ company }) {
         phone: company?.phone ?? '',
         email: company?.email ?? '',
         contact_name: company?.contact_name ?? '',
+        txdmv_number: company?.txdmv_number ?? '',
+        ein: company?.ein ?? '',
+        owner_name: company?.owner_name ?? '',
+        owner_phone: company?.owner_phone ?? '',
+        owner_email: company?.owner_email ?? '',
+        contact_phone: company?.contact_phone ?? '',
+        contact_email: company?.contact_email ?? '',
+        consortium_name: company?.consortium_name ?? '',
+        consortium_phone: company?.consortium_phone ?? '',
+        consortium_email: company?.consortium_email ?? '',
+        insurance_company: company?.insurance_company ?? '',
+        insurance_policy_number: company?.insurance_policy_number ?? '',
+        insurance_agent_name: company?.insurance_agent_name ?? '',
+        insurance_agent_phone: company?.insurance_agent_phone ?? '',
+        insurance_coverage: company?.insurance_coverage ?? '',
         notes: company?.notes ?? '',
         active: company?.active ?? true,
     });
@@ -74,6 +89,14 @@ export default function Form({ company }) {
                                 error={errors.mc_number}
                             />
                         </Field>
+
+                        <Field label="TXDMV number" hint="Leave blank if the company does not have one" error={errors.txdmv_number}>
+                            <Input value={data.txdmv_number} onChange={(e) => setData('txdmv_number', e.target.value)} error={errors.txdmv_number} />
+                        </Field>
+
+                        <Field label="EIN" hint="Nine digits, for example 12-3456789" error={errors.ein}>
+                            <Input value={data.ein} onChange={(e) => setData('ein', e.target.value)} error={errors.ein} />
+                        </Field>
                     </div>
                 </div>
 
@@ -116,17 +139,25 @@ export default function Form({ company }) {
                     <h2 className="text-sm font-semibold text-slate-900">Contact</h2>
 
                     <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                        <Field label="Office phone" error={errors.phone}>
+                            <Input value={data.phone} onChange={(e) => setData('phone', e.target.value)} error={errors.phone} />
+                        </Field>
+
+                        <Field label="Office email" error={errors.email}>
+                            <Input type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} error={errors.email} />
+                        </Field>
+
                         <Field label="Contact name" error={errors.contact_name}>
                             <Input value={data.contact_name} onChange={(e) => setData('contact_name', e.target.value)} error={errors.contact_name} />
                         </Field>
 
-                        <Field label="Phone" error={errors.phone}>
-                            <Input value={data.phone} onChange={(e) => setData('phone', e.target.value)} error={errors.phone} />
+                        <Field label="Contact phone" error={errors.contact_phone}>
+                            <Input value={data.contact_phone} onChange={(e) => setData('contact_phone', e.target.value)} error={errors.contact_phone} />
                         </Field>
 
                         <div className="sm:col-span-2">
-                            <Field label="Email" error={errors.email}>
-                                <Input type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} error={errors.email} />
+                            <Field label="Contact email" error={errors.contact_email}>
+                                <Input type="email" value={data.contact_email} onChange={(e) => setData('contact_email', e.target.value)} error={errors.contact_email} />
                             </Field>
                         </div>
 
@@ -146,6 +177,74 @@ export default function Form({ company }) {
                                 />
                                 <span className="text-sm text-slate-700">Active</span>
                             </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-6">
+                    <h2 className="text-sm font-semibold text-slate-900">Owner</h2>
+
+                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                        <div className="sm:col-span-2">
+                            <Field label="Owner name" error={errors.owner_name}>
+                                <Input value={data.owner_name} onChange={(e) => setData('owner_name', e.target.value)} error={errors.owner_name} />
+                            </Field>
+                        </div>
+
+                        <Field label="Owner phone" error={errors.owner_phone}>
+                            <Input value={data.owner_phone} onChange={(e) => setData('owner_phone', e.target.value)} error={errors.owner_phone} />
+                        </Field>
+
+                        <Field label="Owner email" error={errors.owner_email}>
+                            <Input type="email" value={data.owner_email} onChange={(e) => setData('owner_email', e.target.value)} error={errors.owner_email} />
+                        </Field>
+                    </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-6">
+                    <h2 className="text-sm font-semibold text-slate-900">Drug consortium</h2>
+
+                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                        <div className="sm:col-span-2">
+                            <Field label="Consortium name" error={errors.consortium_name}>
+                                <Input value={data.consortium_name} onChange={(e) => setData('consortium_name', e.target.value)} error={errors.consortium_name} />
+                            </Field>
+                        </div>
+
+                        <Field label="Consortium phone" error={errors.consortium_phone}>
+                            <Input value={data.consortium_phone} onChange={(e) => setData('consortium_phone', e.target.value)} error={errors.consortium_phone} />
+                        </Field>
+
+                        <Field label="Consortium email" error={errors.consortium_email}>
+                            <Input type="email" value={data.consortium_email} onChange={(e) => setData('consortium_email', e.target.value)} error={errors.consortium_email} />
+                        </Field>
+                    </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-6">
+                    <h2 className="text-sm font-semibold text-slate-900">Vehicle insurance</h2>
+
+                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                        <Field label="Insurance company" error={errors.insurance_company}>
+                            <Input value={data.insurance_company} onChange={(e) => setData('insurance_company', e.target.value)} error={errors.insurance_company} />
+                        </Field>
+
+                        <Field label="Policy number" error={errors.insurance_policy_number}>
+                            <Input value={data.insurance_policy_number} onChange={(e) => setData('insurance_policy_number', e.target.value)} error={errors.insurance_policy_number} />
+                        </Field>
+
+                        <Field label="Agent name" error={errors.insurance_agent_name}>
+                            <Input value={data.insurance_agent_name} onChange={(e) => setData('insurance_agent_name', e.target.value)} error={errors.insurance_agent_name} />
+                        </Field>
+
+                        <Field label="Agent phone" error={errors.insurance_agent_phone}>
+                            <Input value={data.insurance_agent_phone} onChange={(e) => setData('insurance_agent_phone', e.target.value)} error={errors.insurance_agent_phone} />
+                        </Field>
+
+                        <div className="sm:col-span-2">
+                            <Field label="Coverage" hint="Amounts and what is covered, in your own words" error={errors.insurance_coverage}>
+                                <Textarea value={data.insurance_coverage} onChange={(e) => setData('insurance_coverage', e.target.value)} error={errors.insurance_coverage} rows={3} />
+                            </Field>
                         </div>
                     </div>
                 </div>

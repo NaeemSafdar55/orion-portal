@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { MapPin, Phone, Mail, Hash, IdCard, User, Pencil, Trash2, ArrowLeft } from 'lucide-react';
+import { MapPin, Phone, Mail, Hash, IdCard, User, UserRound, FileText, ShieldCheck, Pencil, Trash2, ArrowLeft } from 'lucide-react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog';
 import Flash from '@/Components/UI/Flash';
@@ -15,6 +15,15 @@ function Detail({ icon: Icon, label, value }) {
                 <p className="text-xs text-slate-400">{label}</p>
                 <p className="truncate text-sm text-slate-800">{value || '—'}</p>
             </div>
+        </div>
+    );
+}
+
+function DetailCard({ title, children }) {
+    return (
+        <div className="rounded-xl border border-slate-200 bg-white p-6">
+            <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+            <div className="mt-5 space-y-4">{children}</div>
         </div>
     );
 }
@@ -81,11 +90,12 @@ export default function Show({ documents, documentTypes, documentPermissions, do
 
                     <div className="mt-5 space-y-4">
                         <Detail icon={MapPin} label="Address" value={address} />
-                        <Detail icon={Phone} label="Phone" value={company.phone} />
-                        <Detail icon={Mail} label="Email" value={company.email} />
-                        <Detail icon={User} label="Contact" value={company.contact_name} />
+                        <Detail icon={Phone} label="Office phone" value={company.phone} />
+                        <Detail icon={Mail} label="Office email" value={company.email} />
                         <Detail icon={IdCard} label="DOT number" value={company.dot_number} />
                         <Detail icon={Hash} label="MC number" value={company.mc_number} />
+                        <Detail icon={Hash} label="TXDMV number" value={company.txdmv_number} />
+                        <Detail icon={FileText} label="EIN" value={company.ein} />
                     </div>
 
                     {company.notes && (
@@ -164,6 +174,40 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                         )}
                     </div>
                 </div>
+            </div>
+
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <DetailCard title="Contact">
+                    <Detail icon={User} label="Name" value={company.contact_name} />
+                    <Detail icon={Phone} label="Phone" value={company.contact_phone} />
+                    <Detail icon={Mail} label="Email" value={company.contact_email} />
+                </DetailCard>
+
+                <DetailCard title="Owner">
+                    <Detail icon={UserRound} label="Name" value={company.owner_name} />
+                    <Detail icon={Phone} label="Phone" value={company.owner_phone} />
+                    <Detail icon={Mail} label="Email" value={company.owner_email} />
+                </DetailCard>
+
+                <DetailCard title="Drug consortium">
+                    <Detail icon={ShieldCheck} label="Name" value={company.consortium_name} />
+                    <Detail icon={Phone} label="Phone" value={company.consortium_phone} />
+                    <Detail icon={Mail} label="Email" value={company.consortium_email} />
+                </DetailCard>
+
+                <DetailCard title="Vehicle insurance">
+                    <Detail icon={ShieldCheck} label="Company" value={company.insurance_company} />
+                    <Detail icon={FileText} label="Policy number" value={company.insurance_policy_number} />
+                    <Detail icon={User} label="Agent" value={company.insurance_agent_name} />
+                    <Detail icon={Phone} label="Agent phone" value={company.insurance_agent_phone} />
+
+                    {company.insurance_coverage && (
+                        <div className="border-t border-slate-100 pt-4">
+                            <p className="text-xs text-slate-400">Coverage</p>
+                            <p className="mt-1 whitespace-pre-line break-words text-sm text-slate-700">{company.insurance_coverage}</p>
+                        </div>
+                    )}
+                </DetailCard>
             </div>
 
             <DocumentsPanel

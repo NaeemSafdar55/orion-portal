@@ -16,17 +16,19 @@ class VehicleController extends Controller
 
     public function index(Request $request): Response
     {
-        $sort = in_array($request->get('sort'), ['unit_number', 'vin', 'make', 'year']) ? $request->get('sort') : 'unit_number';
+        $sort = in_array($request->get('sort'), ['unit_number', 'vin', 'make', 'year', 'vehicle_type', 'gvwr'], true) ? $request->get('sort') : 'unit_number';
         $direction = $request->get('direction') === 'desc' ? 'desc' : 'asc';
 
         $vehicles = Vehicle::query()
-            ->select(['id', 'company_id', 'vin', 'unit_number', 'make', 'model', 'year', 'license_plate', 'plate_state', 'vehicle_type', 'active'])
+            ->select(['id', 'company_id', 'vin', 'unit_number', 'make', 'model', 'year', 'license_plate', 'plate_state', 'vehicle_type', 'body_type', 'gvwr', 'active'])
             ->with('company:id,name')
             ->search($request->get('search'))
             ->when($request->get('company'), fn ($q, $companyId) => $q->where('company_id', $companyId))
             ->when($request->get('status') === 'active', fn ($q) => $q->where('active', true))
             ->when($request->get('status') === 'inactive', fn ($q) => $q->where('active', false))
+            ->orderByRaw($sort.' is null') // blanks last, whichever way it is sorted
             ->orderBy($sort, $direction)
+            ->orderBy('id')
             ->paginate(25)
             ->withQueryString();
 

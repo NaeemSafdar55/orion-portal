@@ -4,6 +4,8 @@ import PortalLayout from '@/Layouts/PortalLayout';
 import SearchInput from '@/Components/UI/SearchInput';
 import Pagination from '@/Components/UI/Pagination';
 import EmptyState from '@/Components/UI/EmptyState';
+import SortHeader from '@/Components/UI/SortHeader';
+import ExpiryDate from '@/Components/UI/ExpiryDate';
 import Flash from '@/Components/UI/Flash';
 
 export default function Index({ drivers, companies, filters, total }) {
@@ -39,7 +41,7 @@ export default function Index({ drivers, companies, filters, total }) {
                         value={filters?.search ?? ''}
                         placeholder="Search name or license number"
                         routeName="/drivers"
-                        extra={{ company: filters?.company, status: filters?.status }}
+                        extra={{ company: filters?.company, status: filters?.status, sort: filters?.sort, direction: filters?.direction }}
                     />
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -65,6 +67,7 @@ export default function Index({ drivers, companies, filters, total }) {
                                     href={`/drivers?${new URLSearchParams({
                                         ...(filters?.company ? { company: filters.company } : {}),
                                         ...(key ? { status: key } : {}),
+                                        ...(filters?.sort ? { sort: filters.sort, direction: filters.direction ?? 'asc' } : {}),
                                     }).toString()}`}
                                     preserveScroll
                                     className={[
@@ -99,10 +102,12 @@ export default function Index({ drivers, companies, filters, total }) {
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-slate-200 bg-slate-50 text-left">
-                                        <th className="px-4 py-3 font-semibold text-slate-700">Driver</th>
+                                        <SortHeader path="/drivers" column="last_name" filters={filters} defaultSort="last_name">Driver</SortHeader>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Company</th>
                                         <th className="px-4 py-3 font-semibold text-slate-700">License</th>
+                                        <SortHeader path="/drivers" column="license_expires_on" filters={filters} defaultSort="last_name">CDL expires</SortHeader>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Endorsements</th>
+                                        <SortHeader path="/drivers" column="hazmat_expires_on" filters={filters} defaultSort="last_name">Hazmat expires</SortHeader>
                                         <th className="px-4 py-3 font-semibold text-slate-700">Status</th>
                                         <th className="w-10" />
                                     </tr>
@@ -115,7 +120,7 @@ export default function Index({ drivers, companies, filters, total }) {
                                                     href={`/drivers/${driver.id}`}
                                                     className="font-medium text-slate-900 hover:text-[#E11D23]"
                                                 >
-                                                    {driver.first_name} {driver.last_name}
+                                                    {driver.last_name}, {driver.first_name}
                                                 </Link>
                                             </td>
                                             <td className="px-4 py-3">
@@ -132,7 +137,9 @@ export default function Index({ drivers, companies, filters, total }) {
                                                     <span className="ml-1.5 text-xs text-slate-400">{driver.license_state}</span>
                                                 )}
                                             </td>
+                                            <td className="whitespace-nowrap px-4 py-3 text-slate-500"><ExpiryDate value={driver.license_expires_on} /></td>
                                             <td className="px-4 py-3 text-slate-500">{driver.endorsements || '—'}</td>
+                                            <td className="whitespace-nowrap px-4 py-3 text-slate-500"><ExpiryDate value={driver.hazmat_expires_on} /></td>
                                             <td className="px-4 py-3">
                                                 <span
                                                     className={[

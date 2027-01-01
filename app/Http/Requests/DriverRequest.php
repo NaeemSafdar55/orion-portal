@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Driver;
 use App\Support\BlindIndex;
+use App\Support\Permissions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -16,7 +17,7 @@ class DriverRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'company_id' => ['required', 'exists:companies,id'],
             'first_name' => ['required', 'string', 'max:120'],
             'last_name' => ['required', 'string', 'max:120'],
@@ -32,7 +33,18 @@ class DriverRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'active' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'license_expires_on' => ['nullable', 'date'],
+            'hazmat_expires_on' => ['nullable', 'date'],
+            'terminated_on' => ['nullable', 'date', ...($this->filled('hired_on') ? ['after_or_equal:hired_on'] : [])],
         ];
+
+        // Only validated input is saved, so leaving the rule out means a user
+        // who cannot see this number cannot overwrite or clear it either.
+        if (Permissions::allows($this->user(), Permissions::VIEW_SENSITIVE_FIELDS)) {
+            $rules['ssn_last_four'] = ['nullable', 'digits:4'];
+        }
+
+        return $rules;
     }
 
     public function messages(): array
@@ -42,6 +54,8 @@ class DriverRequest extends FormRequest
             'first_name.required' => 'First name is required.',
             'last_name.required' => 'Last name is required.',
             'license_class.in' => 'License class must be A, B or C.',
+            'terminated_on.after_or_equal' => 'The termination date cannot be before the hire date.',
+            'ssn_last_four.digits' => 'Enter only the last four digits.',
         ];
     }
 

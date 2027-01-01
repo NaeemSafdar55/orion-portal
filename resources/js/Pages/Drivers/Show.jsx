@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { IdCard, Hash, Award, Ban, Phone, Mail, Calendar, Building2, Pencil, Trash2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { IdCard, Hash, Lock, Award, Ban, Phone, Mail, Calendar, Building2, Pencil, Trash2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog';
+import ExpiryDate from '@/Components/UI/ExpiryDate';
+import { formatDate } from '@/Utils/dates';
 import Flash from '@/Components/UI/Flash';
 import RecordStatus from '@/Components/Portal/RecordStatus';
 import DocumentsPanel from '@/Components/Portal/DocumentsPanel';
@@ -52,7 +54,7 @@ function SensitiveDetail({ icon: Icon, label, value }) {
     );
 }
 
-export default function Show({ documents, documentTypes, documentPermissions, documentUploadUrl, driver }) {
+export default function Show({ documents, documentTypes, documentPermissions, documentUploadUrl, driver, canViewSensitive }) {
     const [confirming, setConfirming] = useState(false);
     const [processing, setProcessing] = useState(false);
 
@@ -60,9 +62,6 @@ export default function Show({ documents, documentTypes, documentPermissions, do
         setProcessing(true);
         router.delete(`/drivers/${driver.id}`, { onFinish: () => setProcessing(false) });
     };
-
-    const formatDate = (value) =>
-        value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
 
     return (
         <PortalLayout
@@ -110,12 +109,14 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                         <SensitiveDetail icon={IdCard} label="License number" value={driver.license_number} />
                         <SensitiveDetail icon={Hash} label="DD number" value={driver.dd_number} />
                         <Detail icon={IdCard} label="State and class" value={[driver.license_state, driver.license_class && `Class ${driver.license_class}`].filter(Boolean).join(' · ')} />
+                        <Detail icon={Calendar} label="CDL expiration" value={<ExpiryDate value={driver.license_expires_on} />} />
                         <Detail icon={Award} label="Endorsements" value={driver.endorsements} />
+                        <Detail icon={Calendar} label="Hazmat endorsement expiration" value={<ExpiryDate value={driver.hazmat_expires_on} />} />
                         <Detail icon={Ban} label="Restrictions" value={driver.restrictions} />
                     </div>
 
                     <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-400">
-                        License and DD numbers are stored encrypted. Documents and their expiry dates are in the Documents card below.
+                        License and DD numbers{canViewSensitive ? ' and the last four of the social' : ''} are stored encrypted. Documents and their expiry dates are in the Documents card below.
                     </p>
                 </div>
 
@@ -137,6 +138,10 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                         <Detail icon={Mail} label="Email" value={driver.email} />
                         <Detail icon={Calendar} label="Date of birth" value={formatDate(driver.date_of_birth)} />
                         <Detail icon={Calendar} label="Hired" value={formatDate(driver.hired_on)} />
+                        <Detail icon={Calendar} label="Termination date" value={formatDate(driver.terminated_on)} />
+                        {canViewSensitive && (
+                            <SensitiveDetail icon={Lock} label="Last four of social" value={driver.ssn_last_four} />
+                        )}
                     </div>
 
                     {driver.notes && (

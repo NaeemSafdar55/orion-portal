@@ -20,9 +20,14 @@ class Driver extends Model
         'license_number', 'dd_number', 'license_state', 'license_class',
         'endorsements', 'restrictions', 'date_of_birth', 'hired_on',
         'phone', 'email', 'active', 'notes',
+        'license_expires_on', 'hazmat_expires_on', 'terminated_on', 'ssn_last_four',
     ];
 
-    protected $hidden = ['license_number_hash', 'dd_number_hash'];
+    /**
+     * ssn_last_four is hidden so it never reaches the browser by accident. The
+     * controller makes it visible for users who hold View Sensitive Fields.
+     */
+    protected $hidden = ['license_number_hash', 'dd_number_hash', 'ssn_last_four'];
 
     protected function casts(): array
     {
@@ -34,6 +39,10 @@ class Driver extends Model
             'dd_number' => 'encrypted',
             'date_of_birth' => 'date',
             'hired_on' => 'date',
+            'license_expires_on' => 'date',
+            'hazmat_expires_on' => 'date',
+            'terminated_on' => 'date',
+            'ssn_last_four' => 'encrypted',
             'active' => 'boolean',
         ];
     }

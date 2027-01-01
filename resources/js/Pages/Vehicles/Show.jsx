@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Truck, Hash, Calendar, CircleDot, FileText, Building2, Pencil, Trash2, ArrowLeft } from 'lucide-react';
+import { Truck, Hash, Calendar, CircleDot, FileText, ShieldCheck, Weight, Building2, Pencil, Trash2, ArrowLeft } from 'lucide-react';
 import PortalLayout from '@/Layouts/PortalLayout';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog';
+import { VEHICLE_TYPES, formatGvwr } from '@/Utils/vehicles';
 import Flash from '@/Components/UI/Flash';
 import RecordStatus from '@/Components/Portal/RecordStatus';
 import DocumentsPanel from '@/Components/Portal/DocumentsPanel';
@@ -78,7 +79,9 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                         <Detail icon={Truck} label="Make and model" value={[vehicle.make, vehicle.model].filter(Boolean).join(' ')} />
                         <Detail icon={Calendar} label="Year" value={vehicle.year} />
                         <Detail icon={CircleDot} label="Tire size" value={vehicle.tire_size} />
-                        <Detail icon={FileText} label="Type" value={vehicle.vehicle_type} />
+                        <Detail icon={Weight} label="GVWR" value={formatGvwr(vehicle.gvwr)} />
+                        <Detail icon={ShieldCheck} label="Vehicle type" value={VEHICLE_TYPES[vehicle.vehicle_type]} />
+                        <Detail icon={FileText} label="Body type" value={vehicle.body_type && vehicle.body_type.charAt(0).toUpperCase() + vehicle.body_type.slice(1)} />
                     </div>
                 </div>
 

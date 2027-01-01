@@ -14,9 +14,14 @@ class Vehicle extends Model
 {
     use BelongsToCompany, HasFactory, SoftDeletes, Deactivatable;
 
+    /** vehicle_type, whether the unit is DOT regulated. Orion keeps track of both. */
+    public const TYPES = ['dot', 'non-dot'];
+
+    public const BODY_TYPES = ['tractor', 'trailer', 'straight truck'];
+
     protected $fillable = [
         'company_id', 'vin', 'unit_number', 'make', 'model', 'year',
-        'license_plate', 'plate_state', 'tire_size', 'vehicle_type',
+        'license_plate', 'plate_state', 'tire_size', 'vehicle_type', 'body_type', 'gvwr',
         'active', 'notes',
     ];
 
@@ -25,6 +30,7 @@ class Vehicle extends Model
         return [
             'deactivated_at' => 'datetime',
             'year' => 'integer',
+            'gvwr' => 'integer',
             'active' => 'boolean',
         ];
     }

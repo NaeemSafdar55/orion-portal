@@ -1,0 +1,1 @@
+var e={dot:`DOT`,"non-dot":`Non-DOT`},t=e=>e?`${Number(e).toLocaleString(`en-US`)} lb`:null;export{t as n,e as t};

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DriverRequest;
 use App\Models\Company;
 use App\Models\Driver;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,7 +17,7 @@ class DriverController extends Controller
 
     public function index(Request $request): Response
     {
-        $sort = in_array($request->get('sort'), ['last_name', 'first_name', 'license_state']) ? $request->get('sort') : 'last_name';
+        $sort = in_array($request->get('sort'), ['last_name', 'first_name', 'license_state', 'license_expires_on', 'hazmat_expires_on'], true) ? $request->get('sort') : 'last_name';
         $direction = $request->get('direction') === 'desc' ? 'desc' : 'asc';
 
         /**
@@ -26,13 +27,15 @@ class DriverController extends Controller
          * the driver's own page.
          */
         $drivers = Driver::query()
-            ->select(['id', 'company_id', 'first_name', 'last_name', 'license_state', 'license_class', 'endorsements', 'active'])
+            ->select(['id', 'company_id', 'first_name', 'last_name', 'license_state', 'license_class', 'endorsements', 'license_expires_on', 'hazmat_expires_on', 'active'])
             ->with('company:id,name')
             ->search($request->get('search'))
             ->when($request->get('company'), fn ($q, $companyId) => $q->where('company_id', $companyId))
             ->when($request->get('status') === 'active', fn ($q) => $q->where('active', true))
             ->when($request->get('status') === 'inactive', fn ($q) => $q->where('active', false))
+            ->orderByRaw($sort.' is null') // blanks last, whichever way it is sorted
             ->orderBy($sort, $direction)
+            ->orderBy('id')
             ->paginate(25)
             ->withQueryString();
 
@@ -50,6 +53,7 @@ class DriverController extends Controller
             'driver' => null,
             'companies' => Company::orderBy('name')->get(['id', 'name']),
             'preselectedCompany' => $request->get('company'),
+            'canViewSensitive' => $this->canViewSensitive(),
         ]);
     }
 
@@ -68,15 +72,17 @@ class DriverController extends Controller
 
         return Inertia::render('Drivers/Show', [
             ...$this->documentProps($driver),
-            'driver' => $driver->append('full_name'),
+            'driver' => $this->withSensitive($driver)->append('full_name'),
+            'canViewSensitive' => $this->canViewSensitive(),
         ]);
     }
 
     public function edit(Driver $driver): Response
     {
         return Inertia::render('Drivers/Form', [
-            'driver' => $driver,
+            'driver' => $this->withSensitive($driver),
             'companies' => Company::orderBy('name')->get(['id', 'name']),
+            'canViewSensitive' => $this->canViewSensitive(),
         ]);
     }
 
@@ -87,6 +93,21 @@ class DriverController extends Controller
         return redirect()
             ->route('drivers.show', $driver)
             ->with('success', 'Changes saved.');
+    }
+
+    /**
+     * The last four of the social only leaves the server for users who hold
+     * View Sensitive Fields, which is Administrators unless Orion decides
+     * otherwise on the role.
+     */
+    private function withSensitive(Driver $driver): Driver
+    {
+        return $this->canViewSensitive() ? $driver->makeVisible('ssn_last_four') : $driver;
+    }
+
+    private function canViewSensitive(): bool
+    {
+        return Permissions::allows(request()->user(), Permissions::VIEW_SENSITIVE_FIELDS);
     }
 
     public function destroy(Driver $driver)

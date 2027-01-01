@@ -5,7 +5,7 @@ import { Field, Input, Textarea, Select } from '@/Components/UI/Field';
 
 const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
 
-export default function Form({ driver, companies, preselectedCompany }) {
+export default function Form({ driver, companies, preselectedCompany, canViewSensitive }) {
     const editing = Boolean(driver);
 
     const { data, setData, post, put, processing, errors } = useForm({
@@ -20,6 +20,10 @@ export default function Form({ driver, companies, preselectedCompany }) {
         restrictions: driver?.restrictions ?? '',
         date_of_birth: driver?.date_of_birth?.substring(0, 10) ?? '',
         hired_on: driver?.hired_on?.substring(0, 10) ?? '',
+        license_expires_on: driver?.license_expires_on?.substring(0, 10) ?? '',
+        hazmat_expires_on: driver?.hazmat_expires_on?.substring(0, 10) ?? '',
+        terminated_on: driver?.terminated_on?.substring(0, 10) ?? '',
+        ...(canViewSensitive ? { ssn_last_four: driver?.ssn_last_four ?? '' } : {}),
         phone: driver?.phone ?? '',
         email: driver?.email ?? '',
         notes: driver?.notes ?? '',
@@ -78,7 +82,7 @@ export default function Form({ driver, companies, preselectedCompany }) {
                 <div className="rounded-xl border border-slate-200 bg-white p-6">
                     <h2 className="text-sm font-semibold text-slate-900">License</h2>
                     <p className="mt-1 text-xs text-slate-400">
-                        License and DD numbers are encrypted before they are saved.
+                        License and DD numbers{canViewSensitive ? ' and the last four of the social' : ''} are encrypted before they are saved.
                     </p>
 
                     <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -104,6 +108,14 @@ export default function Form({ driver, companies, preselectedCompany }) {
                                 <option value="B">Class B</option>
                                 <option value="C">Class C</option>
                             </Select>
+                        </Field>
+
+                        <Field label="CDL expiration" error={errors.license_expires_on}>
+                            <Input type="date" value={data.license_expires_on} onChange={(e) => setData('license_expires_on', e.target.value)} error={errors.license_expires_on} />
+                        </Field>
+
+                        <Field label="Hazmat endorsement expiration" error={errors.hazmat_expires_on}>
+                            <Input type="date" value={data.hazmat_expires_on} onChange={(e) => setData('hazmat_expires_on', e.target.value)} error={errors.hazmat_expires_on} />
                         </Field>
 
                         <Field label="Endorsements" hint="For example H, N, T, X" error={errors.endorsements}>
@@ -135,6 +147,23 @@ export default function Form({ driver, companies, preselectedCompany }) {
                         <Field label="Hired on" error={errors.hired_on}>
                             <Input type="date" value={data.hired_on} onChange={(e) => setData('hired_on', e.target.value)} error={errors.hired_on} />
                         </Field>
+
+                        <Field label="Termination date" hint="Leave blank while the driver is employed" error={errors.terminated_on}>
+                            <Input type="date" value={data.terminated_on} onChange={(e) => setData('terminated_on', e.target.value)} error={errors.terminated_on} />
+                        </Field>
+
+                        {canViewSensitive && (
+                            <Field label="Last four of social" hint="Four digits only. Hidden from users without permission" error={errors.ssn_last_four}>
+                                <Input
+                                    value={data.ssn_last_four}
+                                    onChange={(e) => setData('ssn_last_four', e.target.value.replace(/\D/g, ''))}
+                                    error={errors.ssn_last_four}
+                                    inputMode="numeric"
+                                    maxLength={4}
+                                    autoComplete="off"
+                                />
+                            </Field>
+                        )}
 
                         <div className="sm:col-span-2">
                             <Field label="Notes" error={errors.notes}>
