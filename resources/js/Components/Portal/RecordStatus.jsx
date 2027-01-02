@@ -35,7 +35,7 @@ export function StatusBadge({ active }) {
  *   record      the model, needs deactivated_at
  *   label       'driver', 'vehicle', 'company'
  */
-export default function RecordStatus({ statusUrl, record, label }) {
+export default function RecordStatus({ statusUrl, record, label, canChange = true }) {
     const [confirming, setConfirming] = useState(false);
     const [working, setWorking] = useState(false);
 
@@ -61,6 +61,11 @@ export default function RecordStatus({ statusUrl, record, label }) {
 
     const outline =
         'inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900 disabled:opacity-50';
+
+    // Roles without the edit permission see the status but cannot change it
+    if (! canChange) {
+        return <StatusBadge active={! inactive} />;
+    }
 
     if (confirming && ! inactive) {
         return (

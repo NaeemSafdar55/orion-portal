@@ -8,6 +8,7 @@ import { formatDate } from '@/Utils/dates';
 import Flash from '@/Components/UI/Flash';
 import RecordStatus from '@/Components/Portal/RecordStatus';
 import DocumentsPanel from '@/Components/Portal/DocumentsPanel';
+import useCan from '@/Hooks/useCan';
 
 function Detail({ icon: Icon, label, value }) {
     return (
@@ -57,6 +58,7 @@ function SensitiveDetail({ icon: Icon, label, value }) {
 export default function Show({ documents, documentTypes, documentPermissions, documentUploadUrl, driver, canViewSensitive }) {
     const [confirming, setConfirming] = useState(false);
     const [processing, setProcessing] = useState(false);
+    const can = useCan();
 
     const remove = () => {
         setProcessing(true);
@@ -76,26 +78,31 @@ export default function Show({ documents, documentTypes, documentPermissions, do
                         <ArrowLeft className="h-4 w-4" />
                         Back
                     </Link>
-                    <Link
-                        href={`/drivers/${driver.id}/edit`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#E11D23] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c4161b]"
-                    >
-                        <Pencil className="h-4 w-4" />
-                        Edit
-                    </Link>
+                    {can('drivers.edit') && (
+                        <Link
+                            href={`/drivers/${driver.id}/edit`}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E11D23] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c4161b]"
+                        >
+                            <Pencil className="h-4 w-4" />
+                            Edit
+                        </Link>
+                    )}
                     <RecordStatus
                         statusUrl={`/drivers/${driver.id}/status`}
                         record={driver}
                         label="driver"
+                        canChange={can('drivers.edit')}
                     />
-                    <button
-                        type="button"
-                        onClick={() => setConfirming(true)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:border-red-300 hover:text-[#E11D23]"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        Delete permanently
-                    </button>
+                    {can('drivers.delete') && (
+                        <button
+                            type="button"
+                            onClick={() => setConfirming(true)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:border-red-300 hover:text-[#E11D23]"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            Delete permanently
+                        </button>
+                    )}
                 </>
             }
         >

@@ -7,8 +7,10 @@ import EmptyState from '@/Components/UI/EmptyState';
 import SortHeader from '@/Components/UI/SortHeader';
 import { VEHICLE_TYPES, formatGvwr } from '@/Utils/vehicles';
 import Flash from '@/Components/UI/Flash';
+import useCan from '@/Hooks/useCan';
 
 export default function Index({ vehicles, companies, filters, total }) {
+    const can = useCan();
     const searching = Boolean(filters?.search);
 
     const setCompany = (value) => {
@@ -23,7 +25,7 @@ export default function Index({ vehicles, companies, filters, total }) {
         <PortalLayout
             title="Vehicles"
             subtitle={`${total} ${total === 1 ? 'vehicle' : 'vehicles'} across all companies`}
-            actions={
+            actions={can('vehicles.create') && (
                 <Link
                     href={`/vehicles/create${filters?.company ? `?company=${filters.company}` : ''}`}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#E11D23] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c4161b]"
@@ -31,7 +33,7 @@ export default function Index({ vehicles, companies, filters, total }) {
                     <Plus className="h-4 w-4" />
                     Add Vehicle
                 </Link>
-            }
+            )}
         >
             <Flash />
 
@@ -89,8 +91,8 @@ export default function Index({ vehicles, companies, filters, total }) {
                         icon={Truck}
                         title={searching ? 'No vehicles match that search' : 'No vehicles yet'}
                         description={searching ? 'Try a different VIN, unit number or plate.' : 'Add a vehicle to get started.'}
-                        actionLabel={searching ? null : 'Add Vehicle'}
-                        actionHref={searching ? null : '/vehicles/create'}
+                        actionLabel={searching || ! can('vehicles.create') ? null : 'Add Vehicle'}
+                        actionHref={searching || ! can('vehicles.create') ? null : '/vehicles/create'}
                     />
                 ) : (
                     <>

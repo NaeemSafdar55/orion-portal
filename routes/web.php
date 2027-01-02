@@ -23,13 +23,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::resource('companies', \App\Http\Controllers\CompanyController::class);
-    Route::resource('drivers', \App\Http\Controllers\DriverController::class);
-    Route::resource('vehicles', \App\Http\Controllers\VehicleController::class);
+    // Every company, driver and vehicle route checks the role's permission
+    Route::middleware(\App\Http\Middleware\EnsureRecordPermission::class)->group(function () {
+        Route::resource('companies', \App\Http\Controllers\CompanyController::class);
+        Route::resource('drivers', \App\Http\Controllers\DriverController::class);
+        Route::resource('vehicles', \App\Http\Controllers\VehicleController::class);
 
-    Route::patch('companies/{company}/status', [RecordStatusController::class, 'company'])->name('companies.status');
-    Route::patch('drivers/{driver}/status', [RecordStatusController::class, 'driver'])->name('drivers.status');
-    Route::patch('vehicles/{vehicle}/status', [RecordStatusController::class, 'vehicle'])->name('vehicles.status');
+        Route::patch('companies/{company}/status', [RecordStatusController::class, 'company'])->name('companies.status');
+        Route::patch('drivers/{driver}/status', [RecordStatusController::class, 'driver'])->name('drivers.status');
+        Route::patch('vehicles/{vehicle}/status', [RecordStatusController::class, 'vehicle'])->name('vehicles.status');
+    });
 
     // Documents, Milestone 3
     Route::post('companies/{company}/documents', [DocumentController::class, 'storeForCompany'])->name('companies.documents.store');

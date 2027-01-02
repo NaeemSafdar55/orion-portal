@@ -1,0 +1,1 @@
+import{o as e}from"./app-B60YzXyN.js";import{t}from"./createLucideIcon-8Ym6XX8Z.js";var n={name:`chevron-right`,size:24,node:[[`path`,{d:`m9 18 6-6-6-6`,key:`mthhwq`}]]};n.node;var r=t(n);function i(){let{auth:t}=e().props,n=t?.permissions??[];return e=>n.includes(e)}export{r as n,i as t};

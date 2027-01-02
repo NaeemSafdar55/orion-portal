@@ -6,15 +6,17 @@ import Pagination from '@/Components/UI/Pagination';
 import EmptyState from '@/Components/UI/EmptyState';
 import SortHeader from '@/Components/UI/SortHeader';
 import Flash from '@/Components/UI/Flash';
+import useCan from '@/Hooks/useCan';
 
 export default function Index({ companies, filters, total }) {
+    const can = useCan();
     const searching = Boolean(filters?.search);
 
     return (
         <PortalLayout
             title="Companies"
             subtitle={`${total} trucking ${total === 1 ? 'company' : 'companies'} on file`}
-            actions={
+            actions={can('companies.create') && (
                 <Link
                     href="/companies/create"
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#E11D23] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c4161b]"
@@ -22,7 +24,7 @@ export default function Index({ companies, filters, total }) {
                     <Plus className="h-4 w-4" />
                     Add Company
                 </Link>
-            }
+            )}
         >
             <Flash />
 
@@ -70,8 +72,8 @@ export default function Index({ companies, filters, total }) {
                                 ? 'Try a different name, DOT number or city.'
                                 : 'Add your first trucking company to get started.'
                         }
-                        actionLabel={searching ? null : 'Add Company'}
-                        actionHref={searching ? null : '/companies/create'}
+                        actionLabel={searching || ! can('companies.create') ? null : 'Add Company'}
+                        actionHref={searching || ! can('companies.create') ? null : '/companies/create'}
                     />
                 ) : (
                     <>
